@@ -279,7 +279,6 @@ print(final_plot)
 dev.off()
 
 
-
 # --- Regression Equations (only eDNA + Traditional) ---
 models <- list(
   "eDNA Taxonomic Evenness (Invertebrates)"         = lm(evenness ~ forest_stand_age, data = subset(plot_data, Method == "eDNA"        & metric == "Taxonomic"  & group == "Invertebrates")),
@@ -292,15 +291,25 @@ models <- list(
   "Traditional Functional Evenness (Vertebrates)"   = lm(evenness ~ forest_stand_age, data = subset(plot_data, Method == "Traditional" & metric == "Functional" & group == "Vertebrates"))
 )
 
-regression_results <- lapply(models, function(model) {
-  coef <- round(coef(model), 3)
-  r2   <- round(summary(model)$r.squared, 2)
-  pval <- round(summary(model)$coefficients[2, 4], 3)
-  paste0("Evenness = ", coef[1], " + ", coef[2], " × Mean watershed stand age; ",
-         "R² = ", r2, ", p = ", ifelse(pval < 0.001, "< 0.001", pval))
-})
+# Function to extract summary stats
+summarize_model <- function(model) {
+  s <- summary(model)
+  coefs <- round(coef(model), 3)
+  r2 <- round(s$r.squared, 2)
+  fstat <- s$fstatistic
+  f_val <- round(fstat[1], 2)
+  df1 <- fstat[2]
+  df2 <- fstat[3]
+  pval <- signif(pf(f_val, df1, df2, lower.tail = FALSE), 3)
+  paste0("Evenness = ", coefs[1], " + ", coefs[2], " × Mean watershed stand age; ",
+         "F(", df1, ", ", df2, ") = ", f_val, ", R² = ", r2, ", p = ", 
+         ifelse(pval < 0.001, "< 0.001", pval))
+}
 
+# Apply to all models
+regression_results <- lapply(models, summarize_model)
 names(regression_results) <- names(models)
+
 regression_results
 
 

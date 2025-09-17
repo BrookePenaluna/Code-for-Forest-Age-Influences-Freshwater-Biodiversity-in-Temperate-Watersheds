@@ -203,37 +203,36 @@ dev.off()
 # Regressions: Richness ~ Forest Stand Age
 richness_results <- list()
 
+# Helper function
+summarize_richness <- function(model, label) {
+  s <- summary(model)
+  coefs <- round(coef(model), 3)
+  r2 <- round(s$r.squared, 2)
+  fstat <- s$fstatistic
+  f_val <- round(fstat[1], 2)
+  df1 <- fstat[2]
+  df2 <- fstat[3]
+  pval <- signif(pf(f_val, df1, df2, lower.tail = FALSE), 3)
+  sprintf("%s: Richness = %.3f + %.3f × Mean watershed stand age; F(%d, %d) = %.2f, R² = %.2f, p = %s",
+          label, coefs[1], coefs[2], df1, df2, f_val, r2,
+          ifelse(pval < 0.001, "< 0.001", pval))
+}
+
 # 1. eDNA Taxonomic Richness (Invertebrates)
 m1 <- lm(tax_rich_inver ~ forest_stand_age, data = compiled_data)
-richness_results[["Taxonomic Richness (Invertebrates)"]] <-
-  sprintf("Richness = %.3f + %.3f × Mean watershed stand age; R² = %.2f, p = %s",
-          coef(m1)[1], coef(m1)[2],
-          summary(m1)$r.squared,
-          ifelse(summary(m1)$coefficients[2, 4] < 0.001, "< 0.001", round(summary(m1)$coefficients[2, 4], 3)))
+richness_results[["Taxonomic Richness (Invertebrates)"]] <- summarize_richness(m1, "Taxonomic Richness (Invertebrates)")
 
 # 2. Taxonomic Richness (Vertebrates)
 m2 <- lm(tax_rich_verteb ~ forest_stand_age, data = compiled_data)
-richness_results[["Taxonomic Richness (Vertebrates)"]] <-
-  sprintf("Richness = %.3f + %.3f × Mean watershed stand age; R² = %.2f, p = %s",
-          coef(m2)[1], coef(m2)[2],
-          summary(m2)$r.squared,
-          ifelse(summary(m2)$coefficients[2, 4] < 0.001, "< 0.001", round(summary(m2)$coefficients[2, 4], 3)))
+richness_results[["Taxonomic Richness (Vertebrates)"]] <- summarize_richness(m2, "Taxonomic Richness (Vertebrates)")
 
 # 3. Functional Richness (Invertebrates)
 m3 <- lm(fun_rich_inver ~ forest_stand_age, data = compiled_data)
-richness_results[["Functional Richness (Invertebrates)"]] <-
-  sprintf("Richness = %.3f + %.3f × Mean watershed stand age; R² = %.2f, p = %s",
-          coef(m3)[1], coef(m3)[2],
-          summary(m3)$r.squared,
-          ifelse(summary(m3)$coefficients[2, 4] < 0.001, "< 0.001", round(summary(m3)$coefficients[2, 4], 3)))
+richness_results[["Functional Richness (Invertebrates)"]] <- summarize_richness(m3, "Functional Richness (Invertebrates)")
 
 # 4. Functional Richness (Vertebrates)
 m4 <- lm(fun_rich_verteb ~ forest_stand_age, data = compiled_data)
-richness_results[["Functional Richness (Vertebrates)"]] <-
-  sprintf("Richness = %.3f + %.3f × Mean watershed stand age; R² = %.2f, p = %s",
-          coef(m4)[1], coef(m4)[2],
-          summary(m4)$r.squared,
-          ifelse(summary(m4)$coefficients[2, 4] < 0.001, "< 0.001", round(summary(m4)$coefficients[2, 4], 3)))
+richness_results[["Functional Richness (Vertebrates)"]] <- summarize_richness(m4, "Functional Richness (Vertebrates)")
 
 # View results
 richness_results

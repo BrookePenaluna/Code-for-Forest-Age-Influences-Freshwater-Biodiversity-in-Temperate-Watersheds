@@ -164,17 +164,29 @@ regression_eqs <- list()
 
 for (var in predictors) {
   df <- full_data %>% filter(!is.na(.data[[var]]), !is.na(Total_species_richness))
+  
   if (nrow(df) >= 3) {
     model <- lm(Total_species_richness ~ ., data = df[, c(var, "Total_species_richness")])
+    s <- summary(model)
+    
     intercept <- coef(model)[1]
     slope <- coef(model)[2]
-    r_squared <- summary(model)$r.squared
-    p_value <- summary(model)$coefficients[2, 4]
+    r_squared <- round(s$r.squared, 2)
+    
+    # F-statistics
+    fstat <- s$fstatistic
+    f_val <- round(fstat[1], 2)
+    df1 <- fstat[2]
+    df2 <- fstat[3]
+    
+    # p-value (slope-specific, not global model)
+    p_value <- s$coefficients[2, 4]
     p_str <- ifelse(p_value < 0.001, "< 0.001", round(p_value, 5))
     
     regression_eqs[[var]] <- sprintf(
-      "Richness = %.3f + %.3f × %s; R² = %.2f, p = %s",
-      intercept, slope, gsub("_", " ", var), r_squared, p_str
+      "Richness = %.3f + %.3f × %s; F(%d, %d) = %.2f, R² = %.2f, p = %s",
+      intercept, slope, gsub("_", " ", var),
+      df1, df2, f_val, r_squared, p_str
     )
   } else {
     regression_eqs[[var]] <- paste("Not enough data for", var)

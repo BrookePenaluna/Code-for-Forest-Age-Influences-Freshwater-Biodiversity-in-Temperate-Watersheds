@@ -232,7 +232,7 @@ round3 <- function(x) sprintf("%.3f", x)
 round2 <- function(x) sprintf("%.2f", x)
 fmt_p  <- function(p) {
   if (is.na(p)) return("NA")
-  if (p < 0.001) "<0.001" else sprintf("%.2f", p)
+  if (p < 0.001) "<0.001" else sprintf("%.3f", p)
 }
 
 # variable combos
@@ -266,13 +266,19 @@ for (combo in combo_list) {
   r2    <- round2(g$r.squared)
   pval  <- fmt_p(t$p.value[2])   # slope p-value
   
+  # F-statistics and degrees of freedom
+  fstat <- summary(model)$fstatistic
+  f_val <- round2(fstat[1])
+  df1   <- fstat[2]
+  df2   <- fstat[3]
+  
   # build equation string
   eq <- paste0(label, ": Evenness = ", intercept, " + ", slope,
-               " × ", xvar, "; R² = ", r2, ", p = ", pval)
+               " × ", xvar, "; F(", df1, ", ", df2, ") = ", f_val,
+               ", R² = ", r2, ", p = ", pval)
   
   cat(eq, "\n\n")
 }
-
 
 #########################################
 # Export figure in other formats #######
